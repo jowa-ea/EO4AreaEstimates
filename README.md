@@ -6,7 +6,7 @@
 Workshop held by Josef Wagner ([University of Strasbourg](https://www.unistra.fr/fr), [NASA Harvest](https://www.nasaharvest.org/)) 
 at the Data Infrastructure and Development conference, Lomé - Togo (Feb. 18, 19 2026). 
 This work is part of the [FAO EOSTAT](https://www.fao.org/in-action/eostat/en) Togo initiative, 
-in partneship with the [Togo Data Lab](https://datalab.gouv.tg/) and the [DPSSE](https://planifeducation.gouv.tg/dpsse/).
+in partnership with the [Togo Data Lab](https://datalab.gouv.tg/) and the [DPSSE](https://planifeducation.gouv.tg/dpsse/).
 
 ---
 

@@ -6,7 +6,6 @@ from osgeo import gdal, osr
 import numpy as np
 import csv
 import pandas as pd
-from sklearn.metrics import confusion_matrix
 from shapely.geometry import Point
 import geopandas as gpd
 

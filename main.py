@@ -7,8 +7,6 @@ import utils_two_stage as ts
 import os
 from osgeo import gdal
 
-from utils_two_stage import draw_SSU_within_PSUs
-
 gdal.UseExceptions()
 
 
@@ -78,7 +76,7 @@ def main():
     grid_gpkg_path = os.path.join(ts_outdir, f'PSU_grid_{grid_size_m}m.gpkg')
 
     # Step 1. Creating a grid over the study region
-    nb_cores = os.cpu_count() - 2
+    nb_cores = os.cpu_count()
     psu_size_true, pixel_size = ts.create_grid_class_proportions(crop_map_pred, grid_csv_path,grid_gpkg_path,block_size_m=grid_size_m, tif_output_dir=None, classes_to_process=strata,nb_parallel_processes=nb_cores, v=True)
 
     # Here visualize grid over study region
@@ -112,7 +110,7 @@ def main():
         raise ValueError(f"Ni ({Ni}) must be divisible by Nipsu ({Nipsu}) for equal SSU allocation.")
     n_ssu = Ni // Nipsu # This is the number of SSUs within each PSU
     ssu_samples_gpkg = os.path.join(ts_outdir, 'SSU_samples.gpkg')
-    draw_SSU_within_PSUs(crop_map_pred,grid_csv_path, n_ssu, ssu_samples_gpkg, seed, v= False)
+    ts.draw_SSU_within_PSUs(crop_map_pred,grid_csv_path, n_ssu, ssu_samples_gpkg, seed, v= False)
 
     # Here comment on this is when we go on the ground to collecte reference data - instead, collecting from true_map_tif
     nodata_class = 0
