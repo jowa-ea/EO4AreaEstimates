@@ -6,7 +6,7 @@ import folium
 from shapely.geometry import Point, LineString, Polygon, MultiPolygon
 
 def plot_map(layers,
-          color_col, 
+          color_col,
           palette,
           legend_name="Legend",
           zoom_start=7,
