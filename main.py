@@ -23,7 +23,7 @@ def main():
     #------------------------------------
     # Stratified random sampling example
     #------------------------------------
-    if False:
+    if True:
         # Create output directory for stratified random sampling
         srs_outdir = demo_data_path.replace('demo_data','stratifiedRandomSampling_outputs')
         os.makedirs(srs_outdir, exist_ok=True)

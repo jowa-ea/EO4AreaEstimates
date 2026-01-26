@@ -12,66 +12,83 @@ import geopandas as gpd
 
 gdal.UseExceptions()
 
-def compute_pixel_counts(input_map, strata, output_csv=None):
+def compute_pixel_counts(input_map, strata=None, output_csv=None):
     """
-    Compute pixel counts (in hectares) for each stratum in a raster map.
+    Compute pixel counts (in hectares) for each stratum in a raster map,
+    and include stratum weights (Wi). Optionally save as CSV using pandas.
 
     Parameters
     ----------
     input_map : str
         Path to raster file.
-    strata : list
+    strata : list, optional
         List of strata (class values) to compute pixel counts for.
+        If None, all unique values in the raster will be used.
     output_csv : str, optional
-        Path to save results as CSV (if provided).
+        Path to save results as CSV.
+
+    Returns
+    -------
+    pd.DataFrame
+        DataFrame with columns: ['Stratum', 'Area_ha', 'Wi']
     """
 
-    # Open dataset
+    # Open raster
     ds = gdal.Open(input_map)
     if ds is None:
         raise FileNotFoundError(f"Could not open raster: {input_map}")
 
-    # Read array as uint8
     arr = ds.GetRasterBand(1).ReadAsArray().astype('uint8')
-    gt = ds.GetGeoTransform()
 
-    # Compute pixel counts in hectares
-    pixel_counts = {}
-    for stratum in strata:
-        count = np.count_nonzero(arr == stratum)
-        pixel_counts[stratum] = count
+    # Determine strata if not provided
+    if strata is None:
+        strata = np.unique(arr)
+
+    # Pixel area in hectares
+    gt = ds.GetGeoTransform()
+    pixel_area_ha = (gt[1] * abs(gt[5])) / 10000  # convert m² to ha
+
+    # Compute areas
+    areas = []
+    for s in strata:
+        count = np.count_nonzero(arr == s)
+        areas.append(count * pixel_area_ha)
+
+    # Compute stratum weights
+    total_area = sum(areas)
+    weights = [area / total_area for area in areas]
+
+    # Create pandas DataFrame
+    df = pd.DataFrame({
+        'Stratum': strata,
+        'Area_ha': areas,
+        'Wi': weights
+    })
 
     # Save CSV if requested
     if output_csv:
-        with open(output_csv, mode='w', newline='') as f:
-            writer = csv.writer(f)
-            writer.writerow(['Stratum', 'Area'])
-            for s, area in pixel_counts.items():
-                writer.writerow([s, area])
+        df.to_csv(output_csv, index=False)
 
-    return pixel_counts
+    return df
+
+
 
 def allocate_samples(pixel_counts, min_allocation, Ni, output_allocation_csv=None):
     """
     Allocate samples to strata proportionally to their pixel counts,
     ensuring at least `min_allocation` per stratum.
 
-    Parameters
-    ----------
-    pixel_counts : dict
-        Dictionary where keys are stratum names and values are pixel counts.
-    min_allocation : int
-        Minimum number of sample units per stratum.
-    Ni : int
-        Total number of samples to allocate.
-    output_allocation_csv : str, optional
-        Path to save allocation table as CSV.
-
-    Returns
-    -------
-    sample_allocation : dict
-        Dictionary with allocated sample sizes per stratum.
+    pixel_counts : dict or pd.DataFrame
+        If dict: {stratum: pixel_count}.
+        If DataFrame: must have columns ['Stratum', 'Area_ha'].
     """
+    import pandas as pd
+
+    # Convert DataFrame to dict if needed
+    if isinstance(pixel_counts, pd.DataFrame):
+        if 'Area_ha' not in pixel_counts.columns or 'Stratum' not in pixel_counts.columns:
+            raise ValueError("DataFrame must have columns ['Stratum', 'Area_ha']")
+        pixel_counts = dict(zip(pixel_counts['Stratum'], pixel_counts['Area_ha']))
 
     # Step 1: compute stratum weights
     total_pixels = sum(pixel_counts.values())
@@ -99,10 +116,11 @@ def allocate_samples(pixel_counts, min_allocation, Ni, output_allocation_csv=Non
 
     # Optionally save allocation to CSV
     if output_allocation_csv:
-        df = pd.DataFrame(list(sample_allocation.items()), columns=["Stratum", "Samples"])
+        df = pd.DataFrame(list(sample_allocation.items()), columns=["Stratum", "Sample units"])
         df.to_csv(output_allocation_csv, index=False)
 
     return sample_allocation
+
 
 
 def draw_samples(map_path, sample_allocation, out_gpkg, seed=0, v=False):
