@@ -698,8 +698,8 @@ def compute_metrics_2stage_design_based(psu_gdf_csv, nb_psu_strata, ssu_strata, 
         all_stats[s]['Var'] /= 10000**2  # variance scales with square of units
         all_stats[s]['SE'] = np.sqrt(all_stats[s]['Var'])
         all_stats[s]['CI'] = all_stats[s]['SE'] * 1.96
-        all_stats[s]['relSE'] = all_stats[s]['SE'] / all_stats[s]['Area']
-        all_stats[s]['relCI'] = all_stats[s]['CI'] / all_stats[s]['Area']
+        all_stats[s]['SE%'] = all_stats[s]['SE'] / all_stats[s]['Area']
+        all_stats[s]['CI%'] = all_stats[s]['CI'] / all_stats[s]['Area']
 
     stats_df = pd.DataFrame.from_dict(all_stats, orient='index').reset_index().rename(columns={'index': 'ssu_stratum'})
 
@@ -805,8 +805,8 @@ def compute_2stage_srs_regression_estimator_metrics(psu_props_csv, nb_psu_strata
     for s in ssu_strata:
         all_stats[s]['SE'] = np.sqrt(all_stats[s]['Var'])
         all_stats[s]['CI'] = all_stats[s]['SE'] * 1.96
-        all_stats[s]['relSE'] = all_stats[s]['SE'] / all_stats[s]['Area']
-        all_stats[s]['relCI'] = all_stats[s]['CI'] / all_stats[s]['Area']
+        all_stats[s]['SE%'] = all_stats[s]['SE'] / all_stats[s]['Area']
+        all_stats[s]['CI%'] = all_stats[s]['CI'] / all_stats[s]['Area']
 
     stats_df = pd.DataFrame.from_dict(all_stats, orient='index').reset_index().rename(columns={'index': 'ssu_stratum'})
 
