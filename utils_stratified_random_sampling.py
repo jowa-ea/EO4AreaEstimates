@@ -241,8 +241,8 @@ def compute_stratified_random_sampling_metrics(pixel_counts, pred, true, output_
 
     Parameters
     ----------
-    pixel_counts : dict
-        Keys are stratum labels (matching classes), values are pixel counts in each stratum.
+    pixel_counts : df
+        Has columns Stratum and Area_ha
     pred : array-like
         Predicted class labels.
     true : array-like
@@ -260,6 +260,9 @@ def compute_stratified_random_sampling_metrics(pixel_counts, pred, true, output_
     import numpy as np
     import pandas as pd
     from sklearn.metrics import confusion_matrix
+
+    # COnvert to dict for formula
+    pixel_counts = pixel_counts.set_index('Stratum')['Area_ha'].to_dict()
 
     # Compute confusion matrix (rows=predicted, cols=true)
     cm = confusion_matrix(pred, true)
@@ -291,9 +294,9 @@ def compute_stratified_random_sampling_metrics(pixel_counts, pred, true, output_
 
     # Prepare DataFrame
     df = pd.DataFrame({
-        'area': Areas,
-        'SE': AreasSE_total,
-        'CI': [se * 1.96 for se in AreasSE_total],
+        'Area_ha': Areas,
+        'SE_Ha': AreasSE_total,
+        'CI_Ha': [se * 1.96 for se in AreasSE_total],
         'SE%': [se / area if area != 0 else np.nan for se, area in zip(AreasSE_total, Areas)],
         'CI%': [(se * 1.96) / area if area != 0 else np.nan for se, area in zip(AreasSE_total, Areas)]
     }, index=range(numberOfClasses))
