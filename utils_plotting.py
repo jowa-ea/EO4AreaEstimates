@@ -45,7 +45,7 @@ def plot_togo_layers_geom(layers,
     # --- Create map ---
     bounds = togo_4326.total_bounds
     center = [(bounds[1] + bounds[3]) / 2, (bounds[0] + bounds[2]) / 2]
-    m = folium.Map(location=center, zoom_start=zoom_start, tiles="OpenStreetMap",
+    m = folium.Map(location=center, zoom_start=zoom_start, tiles="Esri.WorldImagery",
                    width=map_width, height=map_height)
 
     # --- Add Togo boundary ---
@@ -105,23 +105,5 @@ def plot_togo_layers_geom(layers,
                     ).add_to(fg)
         fg.add_to(m)
 
-    # --- Add legend ---
-    legend_html = ""
-    for i, palette in enumerate(palette_list):
-        legend_name = legend_name_list[i]
-        legend_html += f"""
-        <div style="position: fixed; 
-                    bottom:{50 + 110 * i}px; left: 50px; width: 150px; height: auto; 
-                    background-color: white; z-index:9999; 
-                    border:2px solid grey; padding: 10px;">
-        <b>{legend_name}</b><br>
-        """
-        for k, v in palette.items():
-            legend_html += f'<i style="background:{v};width:10px;height:10px;display:inline-block;"></i> {k}<br>'
-        legend_html += "</div>"
-
-    m.get_root().html.add_child(folium.Element(legend_html))
-    folium.LayerControl().add_to(m)
-
-    return m
+        return m
 
