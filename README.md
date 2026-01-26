@@ -10,7 +10,7 @@ in partnership with the [Togo Data Lab](https://datalab.gouv.tg/) and the [DPSSE
 
 ---
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)]()
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jowa-ea/EO4AreaEstimates/blob/c392083ac136cf1531540ed4eda13cd7baacb7fb/EO_Driven_crop_area_estimation.ipynb)
 
 ## Content
 
