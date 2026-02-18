@@ -2,9 +2,8 @@
 # coding: utf-8
 
 ## Modules
-from osgeo import gdal, osr
+from osgeo import gdal
 import numpy as np
-import csv
 import pandas as pd
 from shapely.geometry import Point
 import geopandas as gpd
